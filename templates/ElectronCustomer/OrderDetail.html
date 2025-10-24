@@ -1,0 +1,49 @@
+{% extends "Base.html" %}
+
+{% block title %}Order #{{ order.id }} - MyShop{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto space-y-8">
+
+    <div class="flex items-center justify-between">
+        <h1 class="text-2xl font-bold text-gray-800 dark:text-gray-100">
+            Order #{{ order.id }}
+        </h1>
+        <span class="px-3 py-1 rounded-full text-sm font-medium
+            {% if order.status == 'Delivered' %} bg-green-100 text-green-700
+            {% elif order.status == 'Pending' %} bg-yellow-100 text-yellow-700
+            {% elif order.status == 'Cancelled' %} bg-red-100 text-red-700
+            {% else %} bg-gray-200 text-gray-600 {% endif %}">
+            {{ order.status }}
+        </span>
+    </div>
+
+    <!-- Shipping -->
+    <div class="bg-white dark:bg-gray-800 rounded-2xl shadow p-6">
+        <h2 class="text-lg font-semibold text-gray-700 dark:text-gray-200 mb-2">Shipping Address</h2>
+        <p>{{ order.shipping_address }}</p>
+    </div>
+
+    <!-- Items -->
+    <div class="bg-white dark:bg-gray-800 rounded-2xl shadow p-6">
+        <h2 class="text-lg font-semibold text-gray-700 dark:text-gray-200 mb-4">Items</h2>
+        <ul class="divide-y divide-gray-200 dark:divide-gray-700">
+            {% for item in order.items.all %}
+            <li class="py-3 flex items-center justify-between">
+                <div>
+                    <p class="font-medium">{{ item.product.name }}</p>
+                    <p class="text-sm text-gray-500">Qty: {{ item.quantity }}</p>
+                </div>
+                <p class="font-semibold">₹{{ item.quantity|mul:item.price }}</p>
+            </li>
+            {% endfor %}
+        </ul>
+    </div>
+
+    <!-- Total -->
+    <div class="flex justify-between items-center bg-white dark:bg-gray-800 rounded-2xl shadow p-6">
+        <span class="font-semibold text-gray-700 dark:text-gray-200">Total:</span>
+        <span class="text-xl font-bold text-brand">₹{{ order.total }}</span>
+    </div>
+</div>
+{% endblock %}

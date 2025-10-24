@@ -1,0 +1,67 @@
+{% extends "Base.html" %}
+
+{% block title %}Login - MyShop{% endblock %}
+
+{% block content %}
+<div class="flex items-center justify-center min-h-[80vh]">
+    <div class="w-full max-w-md bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-8">
+        
+        <!-- Header -->
+        <h2 class="text-2xl font-bold text-center text-gray-800 dark:text-gray-100 mb-6">
+            Welcome Back 👋
+        </h2>
+        
+        <!-- Login Form -->
+        <form method="post" class="space-y-5" action="{% url 'Login' %}">
+            {% csrf_token %}
+            
+            <!-- Render form errors globally -->
+            {% if form.non_field_errors %}
+                <div class="p-3 mb-4 rounded-md bg-red-100 text-red-700 text-sm">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            <!-- Username -->
+            <div>
+                {{ form.username.label_tag }}
+                {{ form.username }}
+                {% if form.username.errors %}
+                    <p class="text-red-500 text-sm mt-1">{{ form.username.errors }}</p>
+                {% endif %}
+            </div>
+
+            <!-- Password -->
+            <div>
+                {{ form.password.label_tag }}
+                {{ form.password }}
+                {% if form.password.errors %}
+                    <p class="text-red-500 text-sm mt-1">{{ form.password.errors }}</p>
+                {% endif %}
+            </div>
+
+            <!-- Submit -->
+            <button type="submit"
+                class="w-full py-3 rounded-lg bg-brand text-white font-semibold 
+                       hover:bg-brand-dark transition shadow-md">
+                Login
+            </button>
+        </form>
+
+        <!-- Links -->
+        <div class="mt-6 text-center text-sm text-gray-600 dark:text-gray-400 space-y-2">
+            <p>
+                Don’t have an account?
+                <a href="{% url 'Register' %}" class="text-brand hover:text-brand-dark font-medium">
+                    Register
+                </a>
+            </p>
+            <p>
+                <a href="" class="text-brand hover:text-brand-dark">
+                    Forgot your password?
+                </a>
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,84 @@
+{% extends "Base.html" %}
+
+{% block title %}My Products - MyShop{% endblock %}
+
+{% block content %}
+<div class="space-y-8">
+    
+    <!-- Header -->
+    <div class="flex items-center justify-between">
+        <h1 class="text-2xl font-bold text-gray-800 dark:text-gray-100">My Products</h1>
+        <a href="{% url 'seller_add_product' %}" 
+           class="px-5 py-2 bg-brand text-white rounded-lg font-semibold shadow hover:bg-brand-dark transition">
+            + Add Product
+        </a>
+    </div>
+    
+    <!-- Products Table -->
+    <div class="bg-white dark:bg-gray-800 rounded-2xl shadow p-6">
+        {% if products %}
+        <div class="overflow-x-auto">
+            <table class="w-full border-collapse">
+                <thead>
+                    <tr class="text-left text-sm text-gray-500 border-b dark:border-gray-700">
+                        <th class="py-2">Image</th>
+                        <th class="py-2">Name</th>
+                        <th class="py-2">Price</th>
+                        <th class="py-2">Stock</th>
+                        <th class="py-2">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for product in products %}
+                    <tr class="text-sm border-b dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700 transition">
+                        
+                        <!-- Image -->
+                        <td class="py-2">
+                            <img src="{{ product.image.url }}" alt="{{ product.name }}" 
+                                 class="w-14 h-14 object-cover rounded-lg shadow">
+                        </td>
+                        
+                        <!-- Name -->
+                        <td class="py-2 font-medium">{{ product.name }}</td>
+                        
+                        <!-- Price -->
+                        <td class="py-2">₹{{ product.price }}</td>
+                        
+                        <!-- Stock -->
+                        <td class="py-2">
+                            {% if product.stock > 0 %}
+                                <span class="px-2 py-1 rounded-full bg-green-100 text-green-700 text-xs font-medium">
+                                    In Stock ({{ product.stock }})
+                                </span>
+                            {% else %}
+                                <span class="px-2 py-1 rounded-full bg-red-100 text-red-700 text-xs font-medium">
+                                    Out of Stock
+                                </span>
+                            {% endif %}
+                        </td>
+                        
+                        <!-- Actions -->
+                        <td class="py-2 flex gap-2">
+                            <a href="{% url 'seller_edit_product' product.id %}" 
+                               class="px-3 py-1 bg-blue-500 text-white rounded-lg text-xs hover:bg-blue-600 transition">
+                                Edit
+                            </a>
+                            <form method="post" action="{% url 'seller_delete_product' product.id %}">
+                                {% csrf_token %}
+                                <button type="submit" 
+                                    class="px-3 py-1 bg-red-500 text-white rounded-lg text-xs hover:bg-red-600 transition">
+                                    Delete
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+            <p class="text-gray-500 dark:text-gray-400">You haven’t added any products yet.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

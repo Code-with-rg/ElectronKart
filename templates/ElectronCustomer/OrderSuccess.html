@@ -1,0 +1,54 @@
+{% extends "Base.html" %}
+
+{% block title %}Order Successful - MyShop{% endblock %}
+
+{% block content %}
+<div class="flex flex-col items-center justify-center min-h-[70vh] text-center space-y-6">
+    
+    <!-- Success Icon -->
+    <div class="p-6 bg-green-100 dark:bg-green-900 rounded-full">
+        <svg class="w-16 h-16 text-green-600 dark:text-green-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+        </svg>
+    </div>
+    
+    <!-- Message -->
+    <h1 class="text-3xl font-bold text-gray-800 dark:text-gray-100">
+        Thank You for Your Order! 🎉
+    </h1>
+    <p class="text-gray-600 dark:text-gray-400 max-w-md">
+        Your order <span class="font-semibold">#{{ order.id }}</span> has been placed successfully.  
+        We’ll notify you once it’s on the way.
+    </p>
+    
+    <!-- Order Details -->
+    <div class="bg-white dark:bg-gray-800 rounded-2xl shadow p-6 w-full max-w-lg">
+        <h2 class="text-lg font-semibold mb-4">Order Summary</h2>
+        <ul class="space-y-2 text-sm">
+            {% for item in order.items.all %}
+            <li class="flex justify-between">
+                <span>{{ item.product.name }} × {{ item.quantity }}</span>
+                <span>₹{{ item.total }}</span>
+            </li>
+            {% endfor %}
+        </ul>
+        <div class="flex justify-between border-t pt-3 mt-3 font-semibold dark:border-gray-700">
+            <span>Total</span>
+            <span>₹{{ order.total }}</span>
+        </div>
+    </div>
+    
+    <!-- Actions -->
+    <div class="flex gap-4">
+        <a href="{% url 'customer_dashboard' %}" 
+           class="px-5 py-2 rounded-lg bg-brand text-white font-semibold hover:bg-brand-dark transition shadow">
+            Go to Dashboard
+        </a>
+        <a href="{% url 'customer_orders' %}" 
+           class="px-5 py-2 rounded-lg border border-gray-300 dark:border-gray-700 
+                  bg-gray-50 dark:bg-gray-900 hover:bg-gray-100 dark:hover:bg-gray-700 transition font-semibold">
+            View Orders
+        </a>
+    </div>
+</div>
+{% endblock %}

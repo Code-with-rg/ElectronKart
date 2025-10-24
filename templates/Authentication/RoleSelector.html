@@ -1,0 +1,49 @@
+{% extends "Base.html" %}
+
+{% block title %}Choose Your Role - MyShop{% endblock %}
+
+{% block content %}
+<div class="flex items-center justify-center min-h-[80vh]">
+    <div class="w-full max-w-4xl mx-auto p-6">
+        
+        <!-- Header -->
+        <h2 class="text-3xl font-bold text-center text-gray-800 dark:text-gray-100 mb-10">
+            Select Your Role
+        </h2>
+        
+        <!-- Role Selection -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+            
+            <!-- Customer -->
+            <a href="{% url 'customer_register' %}" 
+               class="group block p-8 bg-white dark:bg-gray-800 rounded-2xl shadow-lg border border-gray-200 dark:border-gray-700 hover:shadow-xl hover:border-brand transition transform hover:-translate-y-1">
+                <div class="flex flex-col items-center space-y-4">
+                    <!-- Icon -->
+                    <div class="p-4 bg-brand/10 rounded-full">
+                        <svg class="w-12 h-12 text-brand group-hover:scale-110 transition" fill="currentColor" viewBox="0 0 20 20"><path d="M10 2a6 6 0 100 12 6 6 0 000-12zM4 18a8 8 0 1112 0H4z"/></svg>
+                    </div>
+                    <h3 class="text-xl font-semibold">Customer</h3>
+                    <p class="text-gray-600 dark:text-gray-400 text-center">
+                        Browse products, add to cart, and place orders with confidence.
+                    </p>
+                </div>
+            </a>
+            
+            <!-- Seller -->
+            <a href="{% url 'seller_register' %}" 
+               class="group block p-8 bg-white dark:bg-gray-800 rounded-2xl shadow-lg border border-gray-200 dark:border-gray-700 hover:shadow-xl hover:border-brand transition transform hover:-translate-y-1">
+                <div class="flex flex-col items-center space-y-4">
+                    <!-- Icon -->
+                    <div class="p-4 bg-brand/10 rounded-full">
+                        <svg class="w-12 h-12 text-brand group-hover:scale-110 transition" fill="currentColor" viewBox="0 0 20 20"><path d="M16 6V4a2 2 0 00-2-2H6a2 2 0 00-2 2v2H2v12h16V6h-2zm-8 0h4V4H8v2z"/></svg>
+                    </div>
+                    <h3 class="text-xl font-semibold">Seller</h3>
+                    <p class="text-gray-600 dark:text-gray-400 text-center">
+                        Manage your products, track orders, and grow your business.
+                    </p>
+                </div>
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

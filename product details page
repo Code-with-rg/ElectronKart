@@ -1,0 +1,747 @@
+{% extends "../Base.html" %}
+{% block title %}{{ product.name }}{% endblock %}
+{% block start %}
+<style>
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: 'Roboto', -apple-system, BlinkMacSystemFont, sans-serif;
+        background-color: #f1f3f6;
+        color: #212121;
+    }
+
+    .short-description-box {
+    background: white;
+    border-radius: 2px;
+    margin-top: 24px;
+    overflow: hidden;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+}
+
+.short-description-box .details-header {
+    background: #fafafa;
+    padding: 20px 24px;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.short-description-box .details-header h2 {
+    font-size: 18px;
+    font-weight: 500;
+    color: #212121;
+    margin: 0;
+}
+
+.short-description-box .details-content {
+    padding: 24px;
+    font-size: 14px;
+    color: #212121;
+    line-height: 1.6;
+}
+
+
+    .flipkart-container {
+        max-width: 1248px;
+        margin: 0 auto;
+        padding: 16px;
+    }
+
+    .breadcrumb-flipkart {
+        background: none;
+        padding: 12px 0;
+        margin-bottom: 16px;
+        font-size: 12px;
+        color: #878787;
+    }
+
+    .breadcrumb-flipkart a {
+        color: #878787;
+        text-decoration: none;
+    }
+
+    .breadcrumb-flipkart a:hover {
+        color: #2874f0;
+    }
+
+    .product-container {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0;
+        background: white;
+        border-radius: 2px;
+        overflow: hidden;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+    }
+
+    /* Left Side - Image Gallery */
+    .image-gallery {
+        padding: 24px;
+        border-right: 1px solid #f0f0f0;
+    }
+
+    .carousel-container {
+        position: relative;
+        margin-bottom: 16px;
+    }
+
+    .carousel-slide {
+        width: 100%;
+        height: 400px;
+        object-fit: contain;
+        background: #fafafa;
+        border: 1px solid #f0f0f0;
+        border-radius: 4px;
+    }
+
+    .carousel-controls {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        background: rgba(0,0,0,0.6);
+        color: white;
+        border: none;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 16px;
+    }
+
+    .carousel-prev {
+        left: 12px;
+    }
+
+    .carousel-next {
+        right: 12px;
+    }
+
+    .carousel-controls:hover {
+        background: rgba(0,0,0,0.8);
+    }
+
+    .wishlist-icon {
+        position: absolute;
+        top: 12px;
+        left: 12px;
+        background: white;
+        border: 1px solid #f0f0f0;
+        padding: 8px;
+        border-radius: 50%;
+        cursor: pointer;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .wishlist-icon:hover {
+        color: #ff6161;
+    }
+
+    .thumbnail-container {
+        display: flex;
+        gap: 8px;
+        overflow-x: auto;
+        padding: 8px 0;
+    }
+
+    .thumbnail {
+        width: 64px;
+        height: 64px;
+        object-fit: cover;
+        border: 2px solid transparent;
+        cursor: pointer;
+        border-radius: 2px;
+        flex-shrink: 0;
+    }
+
+    .thumbnail:hover,
+    .thumbnail.active {
+        border-color: #2874f0;
+    }
+
+    /* Right Side - Product Info */
+    .product-info {
+        padding: 24px;
+    }
+
+    .product-title {
+        font-size: 18px;
+        font-weight: 400;
+        margin-bottom: 8px;
+        line-height: 1.4;
+        color: #212121;
+    }
+
+    .product-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        margin-bottom: 16px;
+        font-size: 14px;
+        color: #878787;
+    }
+
+    .meta-item {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+    }
+
+    .price-section {
+        margin-bottom: 24px;
+    }
+
+    .current-price {
+        font-size: 28px;
+        font-weight: 500;
+        color: #212121;
+    }
+
+    .currency {
+        font-size: 16px;
+        color: #878787;
+    }
+
+    .seller-info {
+        background: #fafafa;
+        padding: 16px;
+        border-radius: 2px;
+        margin-bottom: 24px;
+    }
+
+    .seller-name {
+        color: #2874f0;
+        font-weight: 500;
+        margin-bottom: 8px;
+        font-size: 14px;
+    }
+
+    .seller-details {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        font-size: 12px;
+        color: #878787;
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 12px;
+        margin-bottom: 32px;
+    }
+
+    .btn-flipkart-primary {
+        background: #ff6161;
+        color: white;
+        border: none;
+        padding: 16px 24px;
+        font-size: 16px;
+        font-weight: 500;
+        border-radius: 2px;
+        cursor: pointer;
+        flex: 1;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+    }
+
+    .btn-flipkart-secondary {
+        background: #fb641b;
+        color: white;
+        border: none;
+        padding: 16px 24px;
+        font-size: 16px;
+        font-weight: 500;
+        border-radius: 2px;
+        cursor: pointer;
+        flex: 1;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+    }
+
+    .btn-flipkart-primary:hover {
+        background: #e55555;
+    }
+
+    .btn-flipkart-secondary:hover {
+        background: #e0581a;
+    }
+
+    /* Product Details Section */
+    .product-details {
+        background: white;
+        margin-top: 24px;
+        border-radius: 2px;
+        overflow: hidden;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+    }
+
+    .details-header {
+        background: #fafafa;
+        padding: 20px 24px;
+        border-bottom: 1px solid #f0f0f0;
+    }
+
+    .details-header h2 {
+        font-size: 18px;
+        font-weight: 500;
+        color: #212121;
+        margin: 0;
+    }
+
+    .details-content {
+        padding: 24px;
+    }
+
+    .details-content p {
+        line-height: 1.6;
+        color: #212121;
+        margin-bottom: 16px;
+    }
+
+    /* Reviews Section */
+    .reviews-section {
+        background: white;
+        margin-top: 24px;
+        border-radius: 2px;
+        overflow: hidden;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+    }
+
+    .review-item {
+        padding: 20px 24px;
+        border-bottom: 1px solid #f0f0f0;
+    }
+
+    .review-item:last-child {
+        border-bottom: none;
+    }
+
+    .review-header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 12px;
+    }
+
+    .reviewer-avatar {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        background: #2874f0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: 500;
+        font-size: 14px;
+    }
+
+    .reviewer-info {
+        flex: 1;
+    }
+
+    .reviewer-name {
+        font-weight: 500;
+        font-size: 14px;
+        color: #212121;
+    }
+
+    .review-rating {
+        display: inline-flex;
+        align-items: center;
+        background: #388e3c;
+        color: white;
+        padding: 2px 6px;
+        border-radius: 3px;
+        font-size: 11px;
+        font-weight: 500;
+        margin-top: 4px;
+        gap: 2px;
+    }
+
+    .review-text {
+        color: #212121;
+        line-height: 1.5;
+        font-size: 14px;
+    }
+
+    .no-reviews {
+        text-align: center;
+        color: #878787;
+        font-style: italic;
+        padding: 40px 24px;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+        .product-container {
+            grid-template-columns: 1fr;
+            gap: 0;
+        }
+
+        .image-gallery {
+            border-right: none;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .carousel-slide {
+            height: 300px;
+        }
+
+        .action-buttons {
+            flex-direction: column;
+        }
+
+        .flipkart-container {
+            padding: 8px;
+        }
+
+        .product-meta {
+            flex-direction: column;
+            gap: 8px;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .current-price {
+            font-size: 24px;
+        }
+        
+        .product-info,
+        .image-gallery {
+            padding: 16px;
+        }
+    }
+
+    /* Hide original Bootstrap carousel indicators and controls */
+    .carousel-indicators,
+    .carousel-control-prev,
+    .carousel-control-next {
+        display: none;
+    }
+</style>
+
+<div class="flipkart-container">
+    <!-- Breadcrumb -->
+    <nav class="breadcrumb-flipkart">
+        <a href="/">Home</a> › 
+        <a href="#">{{ product.category }}</a> › 
+        <span>{{ product.name }}</span>
+    </nav>
+
+    <div class="product-container">
+        <!-- Left Side - Image Gallery -->
+        <div class="image-gallery">
+            <div class="carousel-container">
+                <div id="productCarousel" class="carousel slide" data-bs-ride="false">
+                    <div class="carousel-inner">
+                        {% for img in product.images.all %}
+                            <div class="carousel-item {% if forloop.first %}active{% endif %}">
+                                <img src="{{ img.image.url }}" alt="{{ product.name }}" class="carousel-slide" />
+                            </div>
+                        {% empty %}
+                            <div class="carousel-item active">
+                                <img src="https://via.placeholder.com/400x400?text=No+Image" alt="No Image" class="carousel-slide" />
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                
+                {% if product.images.all|length > 1 %}
+                    <button class="carousel-controls carousel-prev" onclick="previousSlide()">
+                        &#8249;
+                    </button>
+                    <button class="carousel-controls carousel-next" onclick="nextSlide()">
+                        &#8250;
+                    </button>
+                {% endif %}
+
+                <div class="wishlist-icon">
+                    <i class="far fa-heart"></i>
+                </div>
+            </div>
+
+            <!-- Thumbnails -->
+            {% if product.images.all|length > 1 %}
+                <div class="thumbnail-container">
+                    {% for img in product.images.all %}
+                        <img src="{{ img.image.url }}" alt="Thumbnail" class="thumbnail {% if forloop.first %}active{% endif %}" onclick="goToSlide({{ forloop.counter0 }})">
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Right Side - Product Info -->
+        <div class="product-info">
+            <h1 class="product-title">{{ product.name }}</h1>
+            
+            <div class="product-meta">
+                <div class="meta-item">
+                    <i class="fas fa-tag"></i>
+                    <span>{{ product.category }}</span>
+                </div>
+                <div class="meta-item">
+                    <i class="fas fa-copyright"></i>
+                    <span>{{ product.brand.name|default:"Generic Brand" }}</span>
+                </div>
+            </div>
+
+            <div class="price-section">
+                <span class="currency">₹</span><span class="current-price">{{ product.price }}</span>
+            </div>
+
+            <div class="seller-info">
+                <div class="seller-name">{{ product.seller.store_name }}</div>
+                <div class="seller-details">
+                    <span>Seller: {{ user.username }}</span>
+                    <span>✓ Flipkart Assured</span>
+                    <span>Free Delivery</span>
+                </div>
+            </div>
+
+            <div class="short-description-box">
+    <div class="details-header">
+        <h2>Highlights</h2>
+    </div>
+    <div class="details-content">
+        {% if product.short_description %}
+            <p>{{ product.short_description }}</p>
+        {% else %}
+            <p class="text-muted">No highlights available for this product.</p>
+        {% endif %}
+    </div>
+</div>
+
+            <div class="action-buttons">
+                <button class="btn-flipkart-primary">
+                    <i class="fas fa-shopping-cart"></i> Add to Cart
+                </button>
+                <button class="btn-flipkart-secondary">
+                    <i class="fas fa-bolt"></i> Buy Now
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Product Details -->
+    <div class="product-details">
+        <div class="details-header">
+            <h2>Product Details</h2>
+        </div>
+        <div class="details-content">
+            {% if product.long_description %}
+                <div>{{ product.long_description|safe }}</div>
+            {% else %}
+                <p class="no-reviews">No detailed description available for this product.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- specification -->
+     <div class="product-details">
+        <div class="details-header">
+            <h2>Specifications Details</h2>
+            <table class="table table-borderless">
+                {% if product.specifications %}
+          <tbody>
+            {% for key, value in product.specifications.items %}
+              <tr>
+                <th scope="row">{{ key }}</th>
+                <td>{{ value }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <p class="text-muted">No specifications provided.</p>
+      {% endif %}
+            </table>
+        </div>
+     </div>
+
+
+    <!-- Reviews Section -->
+    <div class="reviews-section">
+        <div class="details-header">
+            <h2>Customer Reviews</h2>
+        </div>
+        {% if reviews %}
+            {% for review in reviews %}
+                <div class="review-item">
+                    <div class="review-header">
+                        <div class="reviewer-avatar">
+                            {{ review.user.username|first|upper }}
+                        </div>
+                        <div class="reviewer-info">
+                            <div class="reviewer-name">{{ review.user.username }}</div>
+                            <div class="review-rating">
+                                {{ review.rating }} <i class="fas fa-star"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="review-text">
+                        {{ review.comment }}
+                    </div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <div class="no-reviews">
+                <i class="far fa-comments" style="font-size: 48px; color: #ddd; margin-bottom: 16px; display: block;"></i>
+                No reviews yet. Be the first to review this product!
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Font Awesome -->
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+
+<!-- Bootstrap JS -->
+<script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js"></script>
+<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+
+<script>
+    let currentSlide = 0;
+    const totalSlides = {{ product.images.all|length|default:1 }};
+
+    function goToSlide(index) {
+        currentSlide = index;
+        updateCarousel();
+        updateThumbnails();
+    }
+
+    function nextSlide() {
+        currentSlide = (currentSlide + 1) % totalSlides;
+        currentSlide = (currentSlide - 1 + totalSlides) % totalSlides;
+        updateCarousel();
+        updateThumbnails();
+    }
+
+    function updateCarousel() {
+        const slides = document.querySelectorAll('.carousel-item');
+        slides.forEach((slide, index) => {
+            slide.classList.toggle('active', index === currentSlide);
+        });
+    }
+
+    function updateThumbnails() {
+        const thumbnails = document.querySelectorAll('.thumbnail');
+        thumbnails.forEach((thumb, index) => {
+            thumb.classList.toggle('active', index === currentSlide);
+        });
+    }
+
+    // Wishlist toggle
+    document.querySelector('.wishlist-icon').addEventListener('click', function() {
+        const icon = this.querySelector('i');
+        icon.classList.toggle('far');
+        icon.classList.toggle('fas');
+        if (icon.classList.contains('fas')) {
+            this.style.color = '#ff6161';
+        } else {
+            this.style.color = '';
+        }
+    });
+
+    // Auto-hide carousel controls on mobile
+    function handleCarouselControls() {
+        const controls = document.querySelectorAll('.carousel-controls');
+        if (window.innerWidth <= 768) {
+            controls.forEach(control => control.style.display = 'none');
+        } else {
+            controls.forEach(control => control.style.display = 'flex');
+        }
+    }
+
+    window.addEventListener('resize', handleCarouselControls);
+    handleCarouselControls();
+</script>
+{% endblock %} updateCarousel();
+        updateThumbnails();
+    }
+
+    function previousSlide() {
+        currentSlide = (currentSlide - 1 + totalSlides) % totalSlides;
+        updateCarousel();
+        updateThumbnails();
+    }
+
+    function updateCarousel() {
+        const slides = document.querySelectorAll('.carousel-item');
+        slides.forEach((slide, index) => {
+            slide.classList.toggle('active', index === currentSlide);
+        });
+    }
+
+    function updateThumbnails() {
+        const thumbnails = document.querySelectorAll('.thumbnail');
+        thumbnails.forEach((thumb, index) => {
+            thumb.classList.toggle('active', index === currentSlide);
+        });
+    }
+
+    // Wishlist toggle
+    document.querySelector('.wishlist-icon').addEventListener('click', function() {
+        const icon = this.querySelector('i');
+        icon.classList.toggle('far');
+        icon.classList.toggle('fas');
+        if (icon.classList.contains('fas')) {
+            this.style.color = '#ff6161';
+        } else {
+            this.style.color = '';
+        }
+    });
+
+    // Auto-hide carousel controls on mobile
+    function handleCarouselControls() {
+        const controls = document.querySelectorAll('.carousel-controls');
+        if (window.innerWidth <= 768) {
+            controls.forEach(control => control.style.display = 'none');
+        } else {
+            controls.forEach(control => control.style.display = 'flex');
+        }
+    }
+
+    window.addEventListener('resize', handleCarouselControls);
+    handleCarouselControls();
+</script>
+{% endblock %}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

@@ -1,0 +1,161 @@
+{% extends "../Base.html" %}
+{% load static %}
+{% block title %}Seller Profile | ElectronKarts{% endblock title %}
+
+{% block start %}
+<div class="container my-5">
+  <!-- Header -->
+  <div class="text-center mb-5">
+    <h2 class="fw-bold">{{ seller.user.first_name }} {{ seller.user.last_name }}</h2>
+    <p class="text-muted">{{ seller.user.email }}</p>
+  </div>
+
+  <div class="row g-4">
+    <!-- Left: Profile & Store -->
+    <div class="col-lg-4">
+      <div class="card shadow-sm mb-4">
+        <div class="card-body text-center">
+          <img 
+            src="{% if seller.ProfileImage %}{{ seller.ProfileImage.url }}{% else %}{% static 'assets/default-profile.png' %}{% endif %}" 
+            class="img-fluid rounded-circle mb-3" 
+            style="width: 150px; height: 150px; object-fit: cover; cursor:pointer;" 
+            data-bs-toggle="modal" 
+            data-bs-target="#profileImageModal">
+          <h5 class="card-title">{{ seller.StoreName|default:"Store Name" }}</h5>
+          <p class="text-muted mb-1">Business Type: {{ seller.get_business_type_display|default:"-" }}</p>
+          <p class="text-muted">Mobile: {{ seller.MobileNumber|default:"-" }}</p>
+        </div>
+      </div>
+
+      <div class="card shadow-sm">
+        <div class="card-body text-center">
+          <img 
+            src="{% if seller.StoreLogo %}{{ seller.StoreLogo.url }}{% else %}{% static 'assets/default-store-logo.png' %}{% endif %}" 
+            class="img-fluid mb-2" 
+            style="max-height: 120px; object-fit: contain; cursor:pointer;" 
+            data-bs-toggle="modal" 
+            data-bs-target="#storeLogoModal">
+          <p class="text-muted mb-0">Store Logo</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Details & Form -->
+    <div class="col-lg-8">
+      <div class="card shadow-sm mb-4">
+        <div class="card-header bg-primary text-white fw-bold">Business Details</div>
+        <div class="card-body">
+          <ul class="list-group mb-3">
+  <li class="list-group-item d-flex justify-content-between"><strong>Name:</strong> <span>{{ seller.user.first_name }} {{ seller.user.last_name|default:"-" }}</span></li>
+  <li class="list-group-item d-flex justify-content-between"><strong>Email:</strong> <span>{{ seller.user.email|default:"-" }}</span></li>
+  <li class="list-group-item d-flex justify-content-between"><strong>Mobile Number:</strong> <span>{{ seller.MobileNumber|default:"-" }}</span></li>
+  <li class="list-group-item d-flex justify-content-between"><strong>Store Name:</strong> <span>{{ seller.StoreName|default:"-" }}</span></li>
+  
+  <!-- Responsive address -->
+  <li class="list-group-item d-flex flex-column flex-md-row justify-content-between">
+    <strong>Address:</strong> 
+    <span class="text-break mt-1 mt-md-0">
+      {{ seller.Address|default:"-" }}, 
+      {{ seller.City|default:"-" }}, 
+      {{ seller.State|default:"-" }},
+      {{ seller.ZipCode|default:"-" }}.
+    </span>
+  </li>
+
+  <li class="list-group-item d-flex justify-content-between"><strong>Business Type:</strong> <span>{{ seller.get_business_type_display|default:"-" }}</span></li>
+  {% if seller.gst_number %}
+  <li class="list-group-item d-flex justify-content-between"><strong>GST Number:</strong> <span>{{ seller.gst_number }}</span></li>
+  {% endif %}
+  {% if seller.pan_number %}
+  <li class="list-group-item d-flex justify-content-between"><strong>PAN Number:</strong> <span>{{ seller.pan_number }}</span></li>
+  {% endif %}
+  <li class="list-group-item d-flex justify-content-between"><strong>Bank Account:</strong> <span>{{ seller.bank_account_number }}</span></li>
+  {% if seller.ifsc_code %}
+  <li class="list-group-item d-flex justify-content-between"><strong>IFSC Code:</strong> <span>{{ seller.ifsc_code }}</span></li>
+  {% endif %}
+  {% if seller.bank_name %}
+  <li class="list-group-item d-flex justify-content-between"><strong>Bank Name:</strong> <span>{{ seller.bank_name }}</span></li>
+  {% endif %}
+</ul>
+
+          <button class="btn btn-outline-primary w-100 mb-2" id="editProfileBtn">Edit Profile</button>
+
+          <!-- Update Form -->
+          <form id="updateProfileForm" method="POST" enctype="multipart/form-data" style="display:none;">
+            {% csrf_token %}
+            <div class="mb-2"><input type="text" name="MobileNumber" class="form-control" placeholder="Mobile Number" value="{{ seller.MobileNumber }}"></div>
+            <div class="mb-2"><input type="text" name="StoreName" class="form-control" placeholder="Store Name" value="{{ seller.StoreName }}"></div>
+            <div class="mb-2"><input type="text" name="Address" class="form-control" placeholder="Address" value="{{ seller.Address }}"></div>
+            <div class="mb-2"><input type="text" name="City" class="form-control" placeholder="City" value="{{ seller.City }}"></div>
+            <div class="mb-2"><input type="text" name="State" class="form-control" placeholder="State" value="{{ seller.State }}"></div>
+            <div class="mb-2"><input type="text" name="ZipCode" class="form-control" placeholder="Zip Code" value="{{ seller.ZipCode }}"></div>
+            <div class="mb-2">
+              <select name="business_type" class="form-select">
+                {% for key, value in business_type_choices %}
+                  <option value="{{ key }}" {% if seller.business_type == key %}selected{% endif %}>{{ value }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="mb-2"><input type="text" name="gst_number" class="form-control" placeholder="GST Number" value="{{ seller.gst_number }}"></div>
+            <div class="mb-2"><input type="text" name="pan_number" class="form-control" placeholder="PAN Number" value="{{ seller.pan_number }}"></div>
+            <div class="mb-2"><input type="text" name="bank_account_number" class="form-control" placeholder="Bank Account" value="{{ seller.bank_account_number }}"></div>
+            <div class="mb-2"><input type="text" name="ifsc_code" class="form-control" placeholder="IFSC Code" value="{{ seller.ifsc_code }}"></div>
+            <div class="mb-2"><input type="text" name="bank_name" class="form-control" placeholder="Bank Name" value="{{ seller.bank_name }}"></div>
+            <div class="mb-2"><input type="file" name="ProfileImage" class="form-control"></div>
+            <div class="mb-2"><input type="file" name="StoreLogo" class="form-control"></div>
+            <button type="submit" class="btn btn-success w-100 mb-2">Save Changes</button>
+            <button type="button" class="btn btn-secondary w-100" id="cancelEditBtn">Cancel</button>
+          </form>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modals -->
+<div class="modal fade" id="profileImageModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-body text-center">
+        <img src="{% if seller.ProfileImage %}{{ seller.ProfileImage.url }}{% else %}{% static 'assets/default-profile.png' %}{% endif %}" class="img-fluid rounded" alt="Profile Image">
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-primary w-100" id="modalChangeProfileImageBtn" data-bs-dismiss="modal">Change Image</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="storeLogoModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-body text-center">
+        <img src="{% if seller.StoreLogo %}{{ seller.StoreLogo.url }}{% else %}{% static 'assets/default-store-logo.png' %}{% endif %}" class="img-fluid rounded" alt="Store Logo">
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-primary w-100" id="modalChangeStoreLogoBtn" data-bs-dismiss="modal">Change Logo</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.getElementById('editProfileBtn').addEventListener('click', function(){
+    document.getElementById('updateProfileForm').style.display = 'block';
+    this.style.display = 'none';
+  });
+  document.getElementById('cancelEditBtn').addEventListener('click', function(){
+    document.getElementById('updateProfileForm').style.display = 'none';
+    document.getElementById('editProfileBtn').style.display = 'inline-block';
+  });
+  document.getElementById('modalChangeProfileImageBtn').addEventListener('click', function(){
+    document.getElementById('updateProfileForm').style.display = 'block';
+    document.getElementById('editProfileBtn').style.display = 'none';
+  });
+  document.getElementById('modalChangeStoreLogoBtn').addEventListener('click', function(){
+    document.getElementById('updateProfileForm').style.display = 'block';
+    document.getElementById('editProfileBtn').style.display = 'none';
+  });
+</script>
+{% endblock %}

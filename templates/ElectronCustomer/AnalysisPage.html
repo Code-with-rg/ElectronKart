@@ -1,0 +1,68 @@
+{% extends "Base.html" %}
+
+{% block title %}Sales Analysis - MyShop{% endblock %}
+
+{% block content %}
+<div class="space-y-8">
+
+    <h1 class="text-2xl font-bold text-gray-800 dark:text-gray-100">Sales Dashboard</h1>
+
+    <!-- Metrics -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
+        <div class="bg-white dark:bg-gray-800 rounded-2xl shadow p-6 text-center">
+            <p class="text-sm text-gray-500">Total Sales</p>
+            <p class="text-2xl font-bold text-brand">₹{{ total_sales }}</p>
+        </div>
+        <div class="bg-white dark:bg-gray-800 rounded-2xl shadow p-6 text-center">
+            <p class="text-sm text-gray-500">Orders</p>
+            <p class="text-2xl font-bold text-brand">{{ total_orders }}</p>
+        </div>
+        <div class="bg-white dark:bg-gray-800 rounded-2xl shadow p-6 text-center">
+            <p class="text-sm text-gray-500">Top Product</p>
+            <p class="text-2xl font-bold text-brand">{{ top_product.name }}</p>
+        </div>
+    </div>
+
+    <!-- Charts -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6">
+        <div class="bg-white dark:bg-gray-800 rounded-2xl shadow p-6">
+            <h2 class="text-lg font-semibold text-gray-700 dark:text-gray-200 mb-4">Sales Over Time</h2>
+            <div id="sales-chart" class="h-64"></div>
+        </div>
+        <div class="bg-white dark:bg-gray-800 rounded-2xl shadow p-6">
+            <h2 class="text-lg font-semibold text-gray-700 dark:text-gray-200 mb-4">Category Distribution</h2>
+            <div id="category-chart" class="h-64"></div>
+        </div>
+    </div>
+</div>
+
+<!-- Recharts / Chart.js placeholder -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  const salesCtx = document.getElementById('sales-chart').getContext('2d');
+  new Chart(salesCtx, {
+    type: 'line',
+    data: {
+      labels: {{ sales_dates|safe }},
+      datasets: [{
+        label: 'Sales',
+        data: {{ sales_values|safe }},
+        borderColor: '#4F46E5',
+        fill: false,
+      }]
+    }
+  });
+
+  const categoryCtx = document.getElementById('category-chart').getContext('2d');
+  new Chart(categoryCtx, {
+    type: 'doughnut',
+    data: {
+      labels: {{ category_labels|safe }},
+      datasets: [{
+        data: {{ category_values|safe }},
+        backgroundColor: ['#6366F1','#10B981','#F59E0B','#EF4444']
+      }]
+    }
+  });
+</script>
+{% endblock %}

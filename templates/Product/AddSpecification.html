@@ -1,0 +1,88 @@
+{% extends "Base.html" %}
+{% load static %}
+
+{% block title %}Add Specifications - MyShop{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto bg-white dark:bg-gray-800 rounded-2xl shadow p-8">
+    
+    <!-- Header -->
+    <h1 class="text-2xl font-bold text-gray-800 dark:text-gray-100 text-center mb-6">
+        Add Product Specifications
+    </h1>
+
+    <!-- Form -->
+    <form id="specForm" method="post" action="" class="space-y-6">
+        {% csrf_token %}
+
+        <!-- Specs Container -->
+        <div id="specifications-container" class="space-y-4"></div>
+
+        <!-- Add Specification Button -->
+        <div class="text-right">
+            <button type="button" id="addSpecBtn"
+                class="px-4 py-2 rounded-lg border border-brand text-brand font-semibold 
+                       hover:bg-brand hover:text-white transition">
+                + Add Specification
+            </button>
+        </div>
+
+        <!-- Hidden JSON Field -->
+        <input type="hidden" name="specifications_json" id="specifications_json">
+
+        <!-- Submit -->
+        <button type="submit"
+            class="w-full py-3 rounded-lg bg-brand text-white font-semibold 
+                   hover:bg-brand-dark transition shadow-md">
+            Save Specifications
+        </button>
+    </form>
+</div>
+
+<!-- Script -->
+<script>
+  const addSpecBtn = document.getElementById('addSpecBtn');
+  const specsContainer = document.getElementById('specifications-container');
+  const hiddenField = document.getElementById('specifications_json');
+
+  function updateJSON() {
+    const specs = [];
+    document.querySelectorAll('.spec-row').forEach(row => {
+      const key = row.querySelector('.spec-key').value.trim();
+      const value = row.querySelector('.spec-value').value.trim();
+      if (key && value) {
+        specs.push({ key, value });
+      }
+    });
+    hiddenField.value = JSON.stringify(specs);
+  }
+
+  addSpecBtn.addEventListener('click', () => {
+    const row = document.createElement('div');
+    row.className = "spec-row flex gap-3 items-center";
+
+    row.innerHTML = `
+      <input type="text" placeholder="Specification Key" 
+             class="spec-key flex-1 px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-700 
+                    bg-gray-50 dark:bg-gray-900 focus:ring-2 focus:ring-brand outline-none">
+      <input type="text" placeholder="Specification Value" 
+             class="spec-value flex-1 px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-700 
+                    bg-gray-50 dark:bg-gray-900 focus:ring-2 focus:ring-brand outline-none">
+      <button type="button" class="remove-btn text-red-500 hover:text-red-700">✖</button>
+    `;
+
+    row.querySelector('.remove-btn').addEventListener('click', () => {
+      row.remove();
+      updateJSON();
+    });
+
+    row.querySelectorAll('input').forEach(input => {
+      input.addEventListener('input', updateJSON);
+    });
+
+    specsContainer.appendChild(row);
+  });
+
+  document.getElementById('specForm').addEventListener('submit', updateJSON);
+</script>
+{% endblock %}

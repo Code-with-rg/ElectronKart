@@ -1,0 +1,84 @@
+{% extends "Base.html" %}
+
+{% block title %}Order #{{ order.id }} - MyShop{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto space-y-8">
+
+    <!-- Header -->
+    <div class="flex items-center justify-between">
+        <h1 class="text-2xl font-bold text-gray-800 dark:text-gray-100">
+            Order #{{ order.id }}
+        </h1>
+        <span class="px-3 py-1 rounded-full text-sm font-medium
+            {% if order.status == 'Delivered' %} bg-green-100 text-green-700
+            {% elif order.status == 'Pending' %} bg-yellow-100 text-yellow-700
+            {% elif order.status == 'Cancelled' %} bg-red-100 text-red-700
+            {% else %} bg-gray-200 text-gray-600 {% endif %}">
+            {{ order.status }}
+        </span>
+    </div>
+
+    <!-- Customer & Shipping -->
+    <div class="bg-white dark:bg-gray-800 rounded-2xl shadow p-6 space-y-4">
+        <h2 class="text-lg font-semibold text-gray-700 dark:text-gray-200">Customer & Shipping</h2>
+        <p><span class="font-medium">Name:</span> {{ order.customer.get_full_name }}</p>
+        <p><span class="font-medium">Email:</span> {{ order.customer.email }}</p>
+        <p><span class="font-medium">Address:</span> {{ order.shipping_address }}</p>
+        <p><span class="font-medium">Ordered on:</span> {{ order.date|date:"M d, Y H:i" }}</p>
+    </div>
+
+    <!-- Items -->
+    <div class="bg-white dark:bg-gray-800 rounded-2xl shadow p-6">
+        <h2 class="text-lg font-semibold text-gray-700 dark:text-gray-200 mb-4">Items</h2>
+        <div class="overflow-x-auto">
+            <table class="w-full border-collapse">
+                <thead>
+                    <tr class="text-left text-sm text-gray-500 border-b dark:border-gray-700">
+                        <th class="py-2">Product</th>
+                        <th class="py-2">Quantity</th>
+                        <th class="py-2">Price</th>
+                        <th class="py-2">Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in order.items.all %}
+                    <tr class="text-sm border-b dark:border-gray-700">
+                        <td class="py-2">{{ item.product.name }}</td>
+                        <td class="py-2">{{ item.quantity }}</td>
+                        <td class="py-2">₹{{ item.price }}</td>
+                        <td class="py-2 font-semibold">₹{{ item.quantity|mul:item.price }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Total -->
+    <div class="bg-white dark:bg-gray-800 rounded-2xl shadow p-6 flex items-center justify-between">
+        <span class="text-lg font-semibold text-gray-700 dark:text-gray-200">Order Total:</span>
+        <span class="text-xl font-bold text-brand">₹{{ order.total }}</span>
+    </div>
+
+    <!-- Actions (Seller side) -->
+    {% if user.is_seller %}
+    <div class="flex gap-4">
+        <form method="post" action="{% url 'update_order_status' order.id %}" class="flex gap-2">
+            {% csrf_token %}
+            <select name="status"
+                class="px-3 py-2 rounded-lg border dark:border-gray-700 dark:bg-gray-900">
+                <option value="Pending" {% if order.status == 'Pending' %}selected{% endif %}>Pending</option>
+                <option value="Shipped" {% if order.status == 'Shipped' %}selected{% endif %}>Shipped</option>
+                <option value="Delivered" {% if order.status == 'Delivered' %}selected{% endif %}>Delivered</option>
+                <option value="Cancelled" {% if order.status == 'Cancelled' %}selected{% endif %}>Cancelled</option>
+            </select>
+            <button type="submit"
+                class="px-4 py-2 rounded-lg bg-brand text-white font-semibold hover:bg-brand-dark transition">
+                Update Status
+            </button>
+        </form>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

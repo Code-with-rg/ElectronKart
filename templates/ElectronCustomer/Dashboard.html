@@ -1,0 +1,113 @@
+{% extends "Base.html" %}
+
+{% block title %}My Dashboard - MyShop{% endblock %}
+
+{% block content %}
+<div class="space-y-8">
+    
+    <!-- Welcome -->
+    <div class="text-center">
+        <h1 class="text-3xl font-bold text-gray-800 dark:text-gray-100">
+            Welcome, {{ user.username }} 👋
+        </h1>
+        <p class="text-gray-600 dark:text-gray-400 mt-2">
+            Here’s an overview of your activity
+        </p>
+    </div>
+    
+    <!-- Stats Cards -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        
+        <!-- Orders -->
+        <div class="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow hover:shadow-lg transition">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm text-gray-500">Total Orders</p>
+                    <p class="text-2xl font-bold">{{ orders_count }}</p>
+                </div>
+                <div class="p-3 bg-brand/10 text-brand rounded-full">
+                    <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20"><path d="M16 6V4a2 2 0 00-2-2H6a2 2 0 00-2 2v2H2v12h16V6h-2z"/></svg>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Cart -->
+        <div class="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow hover:shadow-lg transition">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm text-gray-500">Items in Cart</p>
+                    <p class="text-2xl font-bold">{{ cart_count }}</p>
+                </div>
+                <div class="p-3 bg-brand/10 text-brand rounded-full">
+                    <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20"><path d="M16 11V7a4 4 0 10-8 0v4H6a2 2 0 00-2 2v6h12v-6a2 2 0 00-2-2h-2z"/></svg>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Wishlist -->
+        <div class="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow hover:shadow-lg transition">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm text-gray-500">Wishlist</p>
+                    <p class="text-2xl font-bold">{{ wishlist_count }}</p>
+                </div>
+                <div class="p-3 bg-brand/10 text-brand rounded-full">
+                    <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20"><path d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z"/></svg>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Profile -->
+        <div class="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow hover:shadow-lg transition">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm text-gray-500">Profile</p>
+                    <p class="text-2xl font-bold">View</p>
+                </div>
+                <div class="p-3 bg-brand/10 text-brand rounded-full">
+                    <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20"><path d="M10 2a6 6 0 100 12 6 6 0 000-12zM4 18a8 8 0 1112 0H4z"/></svg>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Recent Orders -->
+    <div class="bg-white dark:bg-gray-800 rounded-2xl shadow p-6">
+        <h2 class="text-xl font-semibold mb-4">Recent Orders</h2>
+        
+        {% if recent_orders %}
+            <div class="overflow-x-auto">
+                <table class="w-full border-collapse">
+                    <thead>
+                        <tr class="text-left text-sm text-gray-500 border-b dark:border-gray-700">
+                            <th class="py-2">Order ID</th>
+                            <th class="py-2">Date</th>
+                            <th class="py-2">Status</th>
+                            <th class="py-2">Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for order in recent_orders %}
+                        <tr class="text-sm border-b dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700 transition">
+                            <td class="py-2">{{ order.id }}</td>
+                            <td class="py-2">{{ order.date|date:"M d, Y" }}</td>
+                            <td class="py-2">
+                                <span class="px-2 py-1 rounded-full text-xs font-medium 
+                                    {% if order.status == 'Delivered' %} bg-green-100 text-green-700 
+                                    {% elif order.status == 'Pending' %} bg-yellow-100 text-yellow-700 
+                                    {% else %} bg-gray-200 text-gray-600 {% endif %}">
+                                    {{ order.status }}
+                                </span>
+                            </td>
+                            <td class="py-2 font-semibold">{{ order.total }} ₹</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="text-gray-500 dark:text-gray-400">No recent orders found.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

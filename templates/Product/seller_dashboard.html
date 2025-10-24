@@ -1,0 +1,87 @@
+{% extends "Base.html" %}
+
+{% block title %}Seller Dashboard - MyShop{% endblock %}
+
+{% block content %}
+<div class="space-y-8">
+    
+    <!-- Welcome -->
+    <div class="text-center">
+        <h1 class="text-3xl font-bold text-gray-800 dark:text-gray-100">
+            Welcome, {{ user.username }} 🛍️
+        </h1>
+        <p class="text-gray-600 dark:text-gray-400 mt-2">
+            Manage your products, track sales, and grow your business.
+        </p>
+    </div>
+    
+    <!-- Stats -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        
+        <!-- Products -->
+        <div class="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow hover:shadow-lg transition">
+            <p class="text-sm text-gray-500">Products</p>
+            <p class="text-2xl font-bold">{{ products_count }}</p>
+        </div>
+        
+        <!-- Orders -->
+        <div class="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow hover:shadow-lg transition">
+            <p class="text-sm text-gray-500">Orders</p>
+            <p class="text-2xl font-bold">{{ orders_count }}</p>
+        </div>
+        
+        <!-- Revenue -->
+        <div class="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow hover:shadow-lg transition">
+            <p class="text-sm text-gray-500">Revenue</p>
+            <p class="text-2xl font-bold">₹{{ revenue }}</p>
+        </div>
+        
+        <!-- Customers -->
+        <div class="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow hover:shadow-lg transition">
+            <p class="text-sm text-gray-500">Customers</p>
+            <p class="text-2xl font-bold">{{ customers_count }}</p>
+        </div>
+    </div>
+    
+    <!-- Recent Orders -->
+    <div class="bg-white dark:bg-gray-800 rounded-2xl shadow p-6">
+        <h2 class="text-xl font-semibold mb-4">Recent Orders</h2>
+        
+        {% if recent_orders %}
+        <div class="overflow-x-auto">
+            <table class="w-full border-collapse">
+                <thead>
+                    <tr class="text-left text-sm text-gray-500 border-b dark:border-gray-700">
+                        <th class="py-2">Order ID</th>
+                        <th class="py-2">Customer</th>
+                        <th class="py-2">Date</th>
+                        <th class="py-2">Status</th>
+                        <th class="py-2">Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for order in recent_orders %}
+                    <tr class="text-sm border-b dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700 transition">
+                        <td class="py-2">{{ order.id }}</td>
+                        <td class="py-2">{{ order.customer.username }}</td>
+                        <td class="py-2">{{ order.date|date:"M d, Y" }}</td>
+                        <td class="py-2">
+                            <span class="px-2 py-1 rounded-full text-xs font-medium 
+                                {% if order.status == 'Delivered' %} bg-green-100 text-green-700 
+                                {% elif order.status == 'Pending' %} bg-yellow-100 text-yellow-700 
+                                {% else %} bg-gray-200 text-gray-600 {% endif %}">
+                                {{ order.status }}
+                            </span>
+                        </td>
+                        <td class="py-2 font-semibold">₹{{ order.total }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+            <p class="text-gray-500 dark:text-gray-400">No recent orders yet.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
